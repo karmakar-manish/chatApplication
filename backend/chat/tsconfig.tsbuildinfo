@@ -1,0 +1,1 @@
+{"root":["./src/index.ts","./src/config/cloudinary.ts","./src/config/socket.ts","./src/controller/chat.controller.ts","./src/middleware/isauth.ts","./src/middleware/multer.ts","./src/router/chat.route.ts"],"version":"6.0.3"}

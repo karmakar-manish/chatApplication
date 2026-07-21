@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model IChat {
+  id Int @id @default(autoincrement())
+
+  participants IChatParticipant[]
+
+  //Reference to latest message
+  latestMessageId Int?      @unique
+  latestMessage   IMessage? @relation("LatestMessage", fields: [latestMessageId], references: [id])
+
+  // All messages in this chat
+  messages IMessage[] @relation("ChatMessages")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IChatParticipant {
+  id Int @id @default(autoincrement())
+
+  userId String
+
+  chatId Int
+  chat IChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, chatId])
+}
+
+enum MessageType {
+  text
+  image
+}
+
+model IMessage {
+  id Int @id @default(autoincrement())
+
+  senderId String
+
+  text          String?
+  imageUrl      String?
+  imagePublicId String?
+
+  messageType MessageType
+
+  seen   Boolean   @default(false)
+  seenAt DateTime?
+
+  // chat relation
+  chatId Int
+  chat   IChat @relation("ChatMessages", fields: [chatId], references: [id], onDelete: Cascade)
+
+  //back relation for latest message
+  latestForChat IChat? @relation("LatestMessage")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
